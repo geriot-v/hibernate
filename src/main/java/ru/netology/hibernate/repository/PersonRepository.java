@@ -1,26 +1,24 @@
 package ru.netology.hibernate.repository;
 
-import ru.netology.hibernate.entity.Person;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
+import ru.netology.hibernate.entity.Person;
+import ru.netology.hibernate.entity.PersonId;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-@Transactional(readOnly = true)
-public class PersonRepository {
+public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    List<Person> findByIdAgeLessThanOrderByIdAgeAsc(int age);
 
-    public List<Person> getPersonsByCity(String city) {
-        String jpql = "SELECT p FROM Person p WHERE UPPER(p.cityOfLiving) = UPPER(:city) ORDER BY p.id.age DESC";
-        TypedQuery<Person> query = entityManager.createQuery(jpql, Person.class);
-        query.setParameter("city", city.trim());
-        return query.getResultList();
-    }
 
+    Optional<Person> findByIdNameAndIdSurname(String name, String surname);
+
+
+    @Query("SELECT p FROM Person p WHERE UPPER(p.cityOfLiving) = UPPER(:city)")
+    List<Person> findPersonsByCityIgnoreCase(@Param("city") String city);
 }
